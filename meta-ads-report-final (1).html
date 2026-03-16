@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meta Ads Report</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#f0f2f5;--sur:#fff;--bdr:#dddfe2;--tx:#1c1e21;--mu:#65676b;--bl:#1877f2;--bll:#e7f3ff;--gr:#42b72a}
+body{font-family:Inter,sans-serif;background:var(--bg);color:var(--tx);font-size:13px}
+.nav{background:#fff;border-bottom:1px solid var(--bdr);height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;position:sticky;top:0;z-index:200}
+.nav-l{display:flex;align-items:center;gap:14px}
+.logo{display:flex;align-items:center;gap:7px;font-weight:700;font-size:14px;color:var(--bl)}
+.logo svg{width:32px;height:32px}
+.vdiv{width:1px;height:22px;background:var(--bdr)}
+.ntitle{font-weight:600;font-size:14px}
+.nsub{font-size:11px;color:var(--mu);margin-top:1px}
+.nav-r{display:flex;gap:8px;align-items:center}
+.btnp{background:#fff;border:1px solid var(--bdr);border-radius:6px;padding:5px 12px;font-size:12px;cursor:pointer;font-family:Inter,sans-serif;color:var(--tx)}
+.btnp:hover{background:#f0f2f5}
+
+/* DATE BAR */
+.datebar{background:#fff;border-bottom:1px solid var(--bdr);padding:10px 20px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;position:sticky;top:52px;z-index:150}
+.dbl{font-size:10px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
+.presets{display:flex;gap:4px;flex-wrap:wrap}
+.pre{font-family:Inter,sans-serif;font-size:11px;padding:5px 10px;border-radius:6px;border:1px solid var(--bdr);background:#fff;color:var(--mu);cursor:pointer;font-weight:500;transition:all .12s;white-space:nowrap}
+.pre:hover{border-color:#8a8d91;color:var(--tx)}
+.pre.act{background:var(--bl);color:#fff;border-color:var(--bl)}
+.dsep{width:1px;height:22px;background:var(--bdr);flex-shrink:0}
+.drange{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dlbl{font-size:11px;color:var(--mu);font-weight:500}
+.dinput{font-family:Inter,sans-serif;font-size:12px;padding:5px 10px;border:1px solid var(--bdr);border-radius:6px;color:var(--tx);outline:none;background:#fff;cursor:pointer}
+.dinput:focus{border-color:var(--bl)}
+.dchips{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.dchip{background:var(--bll);color:var(--bl);border:1px solid #c5d9f5;border-radius:6px;padding:5px 12px;font-size:12px;font-weight:600;white-space:nowrap;display:flex;align-items:center;gap:5px}
+.dchip .dlv{font-weight:700;color:#1253a4}
+.dchip.green{background:#e6f4ea;color:#1e8e3e;border-color:#b8dfbf}
+.dchip.green .dlv{color:#166534}
+.dchip.orange{background:#fff3e0;color:#bf5600;border-color:#ffd59e}
+.dchip.orange .dlv{color:#7c3d00}
+
+/* LAYOUT */
+.lay{display:flex}
+.sb{width:196px;background:#fff;border-right:1px solid var(--bdr);padding:10px 0;position:sticky;top:97px;height:calc(100vh - 97px);overflow-y:auto;flex-shrink:0}
+.sbl{font-size:10px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.06em;padding:8px 14px 4px}
+.sbi{display:flex;align-items:center;gap:7px;padding:7px 14px;font-size:12px;color:var(--tx);cursor:pointer;border-left:3px solid transparent;transition:all .1s}
+.sbi:hover{background:#f0f2f5}
+.sbi.act{background:var(--bll);color:var(--bl);font-weight:600;border-left-color:var(--bl)}
+.sdot{width:8px;height:8px;border-radius:2px;flex-shrink:0}
+.scnt{margin-left:auto;font-size:10px;color:var(--mu);background:#f0f2f5;padding:1px 6px;border-radius:8px}
+.sbi.act .scnt{background:#c5d9f5;color:var(--bl)}
+
+/* MAIN */
+.mn{flex:1;padding:16px;min-width:0}
+.fbar{background:#fff;border:1px solid var(--bdr);border-radius:8px;padding:10px 14px;margin-bottom:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.flbl{font-size:10px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.05em;flex-shrink:0}
+.fg{display:flex;gap:4px;flex-wrap:wrap}
+.fb{font-family:Inter,sans-serif;font-size:11px;padding:4px 10px;border-radius:16px;border:1px solid var(--bdr);background:#fff;color:var(--mu);cursor:pointer;font-weight:500;transition:all .1s}
+.fb:hover{border-color:#8a8d91;color:var(--tx)}
+.fb.act{background:var(--bl);color:#fff;border-color:var(--bl)}
+.fb.re.act{background:#1877f2;border-color:#1877f2}
+.fb.ac.act{background:#00a400;border-color:#00a400}
+.fb.lb.act{background:#7b00d4;border-color:#7b00d4}
+.fb.sp.act{background:#f5820a;border-color:#f5820a}
+.fsep{width:1px;height:18px;background:var(--bdr);align-self:center;flex-shrink:0}
+.srch{margin-left:auto;display:flex;align-items:center;gap:5px;background:#f0f2f5;border:1px solid var(--bdr);border-radius:16px;padding:4px 10px}
+.srch input{font-family:Inter,sans-serif;font-size:11px;border:none;background:transparent;outline:none;color:var(--tx);width:170px}
+.srch input::placeholder{color:var(--mu)}
+
+/* STATS ROW */
+.statsrow{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+@media(max-width:900px){.statsrow{grid-template-columns:repeat(2,1fr)}}
+.sc{background:#fff;border:1px solid var(--bdr);border-radius:8px;padding:14px 16px}
+.sc.blue{border-top:3px solid var(--bl)}
+.sc.green{border-top:3px solid var(--gr)}
+.sc.orange{border-top:3px solid #f5820a}
+.sc.purple{border-top:3px solid #7b00d4}
+.sc-lbl{font-size:10px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+.sc-val{font-size:26px;font-weight:700;line-height:1;color:var(--tx)}
+.sc.blue .sc-val{color:var(--bl)}
+.sc-sub{font-size:11px;color:var(--mu);margin-top:4px}
+.sc-detail{display:flex;gap:14px;margin-top:6px;flex-wrap:wrap}
+.scd{font-size:11px;color:var(--mu)}
+.scd strong{color:var(--tx);font-weight:600}
+
+/* METRIC CARDS */
+.cg{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:14px}
+@media(max-width:1100px){.cg{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:700px){.cg{grid-template-columns:repeat(2,1fr)}}
+.mc{background:#fff;border:1px solid var(--bdr);border-radius:8px;padding:12px 14px}
+.mcl{font-size:10px;color:var(--mu);font-weight:600;text-transform:uppercase;letter-spacing:.04em;margin-bottom:5px}
+.mcv{font-size:20px;font-weight:700;line-height:1;color:var(--tx)}
+.mcs{font-size:10px;color:var(--mu);margin-top:3px}
+
+/* CHARTS */
+.cr{display:grid;grid-template-columns:240px 1fr;gap:12px;margin-bottom:14px}
+@media(max-width:880px){.cr{grid-template-columns:1fr}}
+.cc{background:#fff;border:1px solid var(--bdr);border-radius:8px;padding:14px}
+.cct{font-size:12px;font-weight:600;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--bdr);display:flex;justify-content:space-between;align-items:center}
+.cctsub{font-size:10px;color:var(--mu);font-weight:400}
+.leg{margin-top:8px}
+.lr{display:flex;align-items:center;gap:6px;padding:5px 0;border-bottom:1px solid #f0f2f5;font-size:11px}
+.lr:last-child{border-bottom:none}
+.lsq{width:9px;height:9px;border-radius:2px;flex-shrink:0}
+.ln{flex:1;font-weight:500}
+.lv{font-weight:700;min-width:52px;text-align:right}
+.lp{color:var(--mu);min-width:28px;text-align:right;font-size:10px}
+
+/* TABLE */
+.tc{background:#fff;border:1px solid var(--bdr);border-radius:8px;overflow:hidden}
+.ttb{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--bdr);flex-wrap:wrap;gap:8px}
+.ttt{font-size:12px;font-weight:600}
+.tri{font-size:11px;color:var(--mu)}
+.tsc{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:1300px}
+thead{background:#f0f2f5}
+th{font-size:10px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.04em;padding:9px 10px;text-align:left;border-bottom:1px solid var(--bdr);white-space:nowrap;cursor:pointer;user-select:none}
+th:hover{color:var(--tx);background:#e4e6ea}
+th.srt{color:var(--bl)}
+th .sa{margin-left:2px;font-size:9px;opacity:.5}
+th.srt .sa{opacity:1;color:var(--bl)}
+td{padding:9px 10px;border-bottom:1px solid #f0f2f5;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#f7f8fa}
+.tnm{max-width:175px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;font-size:12px}
+.tad{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mu);font-size:11px}
+.tnum{text-align:right;font-variant-numeric:tabular-nums;font-size:11px}
+.tnum.bl{font-weight:700;color:var(--bl)}
+.btag{display:inline-flex;font-size:10px;padding:2px 7px;border-radius:4px;font-weight:600;white-space:nowrap}
+.stag{font-size:10px;padding:2px 7px;border-radius:4px;font-weight:500;white-space:nowrap}
+.s-act{background:#e6f4ea;color:#1e8e3e}
+.s-nd{background:#f0f2f5;color:#65676b}
+.s-ar{background:#fff3e0;color:#bf5600}
+.s-rj{background:#fce8e6;color:#c5221f}
+.spk{height:3px;background:#f0f2f5;border-radius:2px;width:56px;margin-top:3px}
+.spkf{height:3px;border-radius:2px}
+.b-re{background:#e7f3ff;color:#1877f2}
+.b-ac{background:#e6f4e6;color:#00a400}
+.b-lb{background:#f0e6ff;color:#7b00d4}
+.b-sp{background:#fff3e0;color:#f5820a}
+.b-ot{background:#f0f2f5;color:#65676b}
+.emp{text-align:center;padding:40px;color:var(--mu);font-size:13px}
+@media print{.nav,.sb,.fbar,.datebar{display:none!important}.lay{display:block}.mn{padding:0}body{background:#fff}}
+</style>
+</head>
+<body>
+<div class="nav">
+  <div class="nav-l">
+    <div class="logo">
+      <svg viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="6" fill="#1877F2"/><path d="M16 7C11.03 7 7 11.03 7 16c0 4.49 3.28 8.21 7.59 8.88v-6.28H12.3V16h2.29v-1.98c0-2.26 1.34-3.5 3.4-3.5.98 0 2.01.17 2.01.17v2.21h-1.13c-1.12 0-1.47.69-1.47 1.4V16h2.5l-.4 2.6h-2.1V24.88C21.72 24.21 25 20.49 25 16c0-4.97-4.03-9-9-9z" fill="#fff"/></svg>
+      Ads Manager
+    </div>
+    <div class="vdiv"></div>
+    <div>
+      <div class="ntitle" id="pgTitle">All Businesses — Performance Report</div>
+      <div class="nsub">Smart Pools Account · $6,894.24 total spend · 123 campaigns</div>
+    </div>
+  </div>
+  <div class="nav-r">
+    <button class="btnp" onclick="window.print()">🖨 Print</button>
+  </div>
+</div>
+
+<!-- DATE BAR -->
+<div class="datebar">
+  <span class="dbl">Date range</span>
+  <div class="presets">
+    <button class="pre" data-p="7d" onclick="sp(this)">Last 7 days</button>
+    <button class="pre" data-p="30d" onclick="sp(this)">Last 30 days</button>
+    <button class="pre" data-p="90d" onclick="sp(this)">Last 90 days</button>
+    <button class="pre" data-p="2026" onclick="sp(this)">2026</button>
+    <button class="pre" data-p="2025" onclick="sp(this)">2025</button>
+    <button class="pre" data-p="2024" onclick="sp(this)">2024</button>
+    <button class="pre" data-p="2023" onclick="sp(this)">2023</button>
+    <button class="pre act" data-p="all" onclick="sp(this)">All time</button>
+  </div>
+  <div class="dsep"></div>
+  <div class="drange">
+    <span class="dlbl">From</span>
+    <input class="dinput" type="date" id="dFrom" value="2020-10-17" onchange="odc()">
+    <span class="dlbl">To</span>
+    <input class="dinput" type="date" id="dTo" value="2026-03-15" onchange="odc()">
+  </div>
+  <div class="dchips">
+    <div class="dchip">Campaigns: <span class="dlv" id="chipC">—</span></div>
+    <div class="dchip green">Ads: <span class="dlv" id="chipA">—</span></div>
+    <div class="dchip orange">Spend: <span class="dlv" id="chipS">—</span></div>
+  </div>
+</div>
+
+<div class="lay">
+<div class="sb">
+  <div class="sbl">Account</div>
+  <div class="sbi act" onclick="nb('all',this)"><span class="sdot" style="background:#1877f2"></span>All Businesses<span class="scnt" id="sb-all">—</span></div>
+  <div class="sbl">By Business</div>
+  <div class="sbi" onclick="nb('Real Estate',this)"><span class="sdot" style="background:#1877f2"></span>Real Estate<span class="scnt" id="sb-re">—</span></div>
+  <div class="sbi" onclick="nb('AcaiBrazil',this)"><span class="sdot" style="background:#00a400"></span>AcaiBrazil<span class="scnt" id="sb-ac">—</span></div>
+  <div class="sbi" onclick="nb('Labti Boards',this)"><span class="sdot" style="background:#7b00d4"></span>Labti Boards<span class="scnt" id="sb-lb">—</span></div>
+  <div class="sbi" onclick="nb('Smart Pools',this)"><span class="sdot" style="background:#f5820a"></span>Smart Pools<span class="scnt" id="sb-sp">—</span></div>
+</div>
+
+<div class="mn">
+  <div class="fbar">
+    <span class="flbl">Business</span>
+    <div class="fg" id="bbtn">
+      <button class="fb act" data-b="all" onclick="fb(this)">All</button>
+      <button class="fb re" data-b="Real Estate" onclick="fb(this)">Real Estate</button>
+      <button class="fb ac" data-b="AcaiBrazil" onclick="fb(this)">AcaiBrazil</button>
+      <button class="fb lb" data-b="Labti Boards" onclick="fb(this)">Labti Boards</button>
+      <button class="fb sp" data-b="Smart Pools" onclick="fb(this)">Smart Pools</button>
+    </div>
+    <div class="fsep"></div>
+    <span class="flbl">Status</span>
+    <div class="fg" id="stbtn">
+      <button class="fb act" data-v="all" onclick="fst(this)">All</button>
+      <button class="fb" data-v="active" onclick="fst(this)">Active</button>
+      <button class="fb" data-v="paid" onclick="fst(this)">With spend</button>
+    </div>
+    <div class="fsep"></div>
+    <span class="flbl">Sort</span>
+    <div class="fg" id="qbtn">
+      <button class="fb act" data-s="spend" onclick="qs(this)">Spend</button>
+      <button class="fb" data-s="reach" onclick="qs(this)">Reach</button>
+      <button class="fb" data-s="ctr" onclick="qs(this)">CTR</button>
+      <button class="fb" data-s="cpc" onclick="qs(this)">CPC</button>
+      <button class="fb" data-s="clicks" onclick="qs(this)">Clicks</button>
+    </div>
+    <div class="srch">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#65676b" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" placeholder="Search campaign or ad name…" oninput="ds(this.value)">
+    </div>
+  </div>
+
+  <!-- STATS ROW -->
+  <div class="statsrow">
+    <div class="sc blue">
+      <div class="sc-lbl">Campaigns</div>
+      <div class="sc-val" id="st-camps">—</div>
+      <div class="sc-sub">in selected period</div>
+      <div class="sc-detail">
+        <div class="scd"><strong id="st-camps-active">—</strong> active now</div>
+        <div class="scd"><strong id="st-camps-biz">—</strong> businesses</div>
+      </div>
+    </div>
+    <div class="sc green">
+      <div class="sc-lbl">Unique Ads</div>
+      <div class="sc-val" id="st-ads">—</div>
+      <div class="sc-sub">ad creatives used</div>
+      <div class="sc-detail"><div class="scd">Avg <strong id="st-ads-freq">—</strong> freq per person</div></div>
+    </div>
+    <div class="sc orange">
+      <div class="sc-lbl">Total Spend</div>
+      <div class="sc-val" id="st-spend">—</div>
+      <div class="sc-sub">in selected period</div>
+      <div class="sc-detail"><div class="scd">Avg <strong id="st-spend-avg">—</strong>/campaign</div></div>
+    </div>
+    <div class="sc purple">
+      <div class="sc-lbl">Total Reach</div>
+      <div class="sc-val" id="st-reach">—</div>
+      <div class="sc-sub">unique people</div>
+      <div class="sc-detail"><div class="scd"><strong id="st-imp">—</strong> impressions</div></div>
+    </div>
+  </div>
+
+  <div class="cg" id="cg"></div>
+
+  <div class="cr">
+    <div class="cc">
+      <div class="cct">Spend by business <span class="cctsub" id="cperiod"></span></div>
+      <div style="position:relative;height:150px"><canvas id="dc"></canvas></div>
+      <div class="leg" id="lg"></div>
+    </div>
+    <div class="cc">
+      <div class="cct">Top campaigns by spend <span class="cctsub" id="cperiod2"></span></div>
+      <div style="position:relative;height:290px"><canvas id="bc"></canvas></div>
+    </div>
+  </div>
+
+  <div class="tc">
+    <div class="ttb">
+      <div class="ttt">Campaign & Ad details — click column to sort</div>
+      <div class="tri" id="tri"></div>
+    </div>
+    <div class="tsc">
+      <table>
+        <thead><tr>
+          <th onclick="srt('campaign')" style="width:14%">Campaign<span class="sa" id="s-campaign">↕</span></th>
+          <th onclick="srt('ad')" style="width:12%">Ad name<span class="sa" id="s-ad">↕</span></th>
+          <th onclick="srt('business')" style="width:9%">Business<span class="sa" id="s-business">↕</span></th>
+          <th onclick="srt('status')" style="width:7%">Status<span class="sa" id="s-status">↕</span></th>
+          <th onclick="srt('spend')" style="width:7%;text-align:right">Spend<span class="sa" id="s-spend">↓</span></th>
+          <th onclick="srt('reach')" style="width:6%;text-align:right">Reach<span class="sa" id="s-reach">↕</span></th>
+          <th onclick="srt('impressions')" style="width:7%;text-align:right">Impressions<span class="sa" id="s-impressions">↕</span></th>
+          <th onclick="srt('frequency')" style="width:4%;text-align:right">Freq<span class="sa" id="s-frequency">↕</span></th>
+          <th onclick="srt('clicks')" style="width:5%;text-align:right">Clicks<span class="sa" id="s-clicks">↕</span></th>
+          <th onclick="srt('ctr')" style="width:5%;text-align:right">CTR<span class="sa" id="s-ctr">↕</span></th>
+          <th onclick="srt('uctr')" style="width:5%;text-align:right">Uniq CTR<span class="sa" id="s-uctr">↕</span></th>
+          <th onclick="srt('cpc')" style="width:5%;text-align:right">CPC<span class="sa" id="s-cpc">↕</span></th>
+          <th onclick="srt('cpm')" style="width:5%;text-align:right">CPM<span class="sa" id="s-cpm">↕</span></th>
+          <th onclick="srt('results')" style="width:5%;text-align:right">Results<span class="sa" id="s-results">↕</span></th>
+          <th onclick="srt('cpr')" style="width:5%;text-align:right">CPR<span class="sa" id="s-cpr">↕</span></th>
+          <th style="width:9%">Period</th>
+        </tr></thead>
+        <tbody id="tb"></tbody>
+      </table>
+    </div>
+  </div>
+</div></div>
+
+<script>
+const BM={'Real Estate':{c:'#1877f2',cl:'b-re'},'AcaiBrazil':{c:'#00a400',cl:'b-ac'},'Labti Boards':{c:'#7b00d4',cl:'b-lb'},'Smart Pools':{c:'#f5820a',cl:'b-sp'},'Other':{c:'#65676b',cl:'b-ot'}};
+const D=[{"campaign": "أكتوبر معنا غير", "ad": "حافظ على نشاطك مع الآساي", "business": "AcaiBrazil", "status": "not_delivering", "reach": 821035, "impressions": 821035, "frequency": 1.0, "spend": 195.33, "results": 821035, "resultType": "Reach", "cpr": 0.238, "ctr": 11.997, "uctr": 3.41, "cpc": 0.198, "cpm": 0.24, "clicks": 282, "starts": "2024-10-01", "ends": "2024-10-07"}, {"campaign": "الاساي البرازيلي", "ad": "الآساي البرازيلي", "business": "AcaiBrazil", "status": "not_delivering", "reach": 515722, "impressions": 862870, "frequency": 1.67, "spend": 193.33, "results": 515722, "resultType": "Reach", "cpr": 0.375, "ctr": 12.76, "uctr": 6.108, "cpc": 0.176, "cpm": 0.22, "clicks": 320, "starts": "2025-02-04", "ends": "2025-02-10"}, {"campaign": "شقق مخصصة للعائلات", "ad": "بناء جديد مخصص للعائلات فقط", "business": "Real Estate", "status": "not_delivering", "reach": 546356, "impressions": 546608, "frequency": 1.0, "spend": 133.39, "results": 546356, "resultType": "Reach", "cpr": 0.244, "ctr": 17.965, "uctr": 1.135, "cpc": 0.136, "cpm": 0.24, "clicks": 62, "starts": "2024-11-07", "ends": "2024-11-13"}, {"campaign": "أهم 5 معلومات", "ad": "بديل الخشب المعاكس", "business": "AcaiBrazil", "status": "not_delivering", "reach": 347437, "impressions": 569705, "frequency": 1.64, "spend": 130.74, "results": 347437, "resultType": "Reach", "cpr": 0.376, "ctr": 9.198, "uctr": 1.065, "cpc": 0.25, "cpm": 0.23, "clicks": 37, "starts": "2025-02-04", "ends": "2025-02-10"}, {"campaign": "الأساي البرازيلي", "ad": "لا تفوت هذه التجربة", "business": "AcaiBrazil", "status": "not_delivering", "reach": 355090, "impressions": 583411, "frequency": 1.64, "spend": 120.82, "results": 355090, "resultType": "Reach", "cpr": 0.34, "ctr": 7.422, "uctr": 2.14, "cpc": 0.279, "cpm": 0.21, "clicks": 76, "starts": "2024-12-04", "ends": "2024-12-10"}, {"campaign": "*شقق للإيجار في السالمية *", "ad": "للعائلات", "business": "Real Estate", "status": "not_delivering", "reach": 567597, "impressions": 718731, "frequency": 1.27, "spend": 116.21, "results": 567597, "resultType": "Reach", "cpr": 0.205, "ctr": 65.824, "uctr": 2.925, "cpc": 0.025, "cpm": 0.16, "clicks": 170, "starts": "2024-07-24", "ends": "Ongoing"}, {"campaign": "Iced Acai", "ad": "صحي", "business": "AcaiBrazil", "status": "not_delivering", "reach": 289118, "impressions": 299813, "frequency": 1.04, "spend": 97.11, "results": 289118, "resultType": "Reach", "cpr": 0.336, "ctr": 12.741, "uctr": 1.072, "cpc": 0.254, "cpm": 0.32, "clicks": 32, "starts": "2024-10-16", "ends": "2024-10-22"}, {"campaign": "شقق في السالمية", "ad": "للعائلات فقط", "business": "Real Estate", "status": "not_delivering", "reach": 116202, "impressions": 116202, "frequency": 1.0, "spend": 88.64, "results": 116202, "resultType": "Reach", "cpr": 0.763, "ctr": 57.142, "uctr": 24.44, "cpc": 0.133, "cpm": 0.76, "clicks": 289, "starts": "2024-10-21", "ends": "2024-10-27"}, {"campaign": "فيلا للإيجار في منطقة المسايل", "ad": "مكونه من 4 طوابق", "business": "Real Estate", "status": "not_delivering", "reach": 223083, "impressions": 329675, "frequency": 1.48, "spend": 87.1, "results": 223083, "resultType": "Reach", "cpr": 0.39, "ctr": 17.108, "uctr": 0.448, "cpc": 0.154, "cpm": 0.26, "clicks": 10, "starts": "2025-12-13", "ends": "2025-12-19"}, {"campaign": "أبو فطيره", "ad": "مخصصة لسكن العائلات", "business": "Real Estate", "status": "not_delivering", "reach": 228211, "impressions": 341085, "frequency": 1.49, "spend": 87.03, "results": 228211, "resultType": "Reach", "cpr": 0.381, "ctr": 23.073, "uctr": 1.183, "cpc": 0.111, "cpm": 0.26, "clicks": 27, "starts": "2025-12-13", "ends": "2025-12-19"}, {"campaign": "طابق كامل للإيجار", "ad": "348 متر", "business": "Real Estate", "status": "not_delivering", "reach": 240595, "impressions": 350613, "frequency": 1.46, "spend": 87.02, "results": 240595, "resultType": "Reach", "cpr": 0.362, "ctr": 19.765, "uctr": 5.403, "cpc": 0.126, "cpm": 0.25, "clicks": 130, "starts": "2025-12-13", "ends": "2025-12-19"}, {"campaign": "طابق كامل للإيجار", "ad": "شقة فاخرة في المسايل", "business": "Real Estate", "status": "not_delivering", "reach": 226530, "impressions": 340407, "frequency": 1.5, "spend": 84.26, "results": 226530, "resultType": "Reach", "cpr": 0.372, "ctr": 19.359, "uctr": 8.123, "cpc": 0.128, "cpm": 0.25, "clicks": 184, "starts": "2025-11-30", "ends": "2025-12-06"}, {"campaign": "صباح السالم - قطعة 2", "ad": "مخصصه للعائلات", "business": "Real Estate", "status": "not_delivering", "reach": 223270, "impressions": 333391, "frequency": 1.49, "spend": 83.5, "results": 223270, "resultType": "Reach", "cpr": 0.374, "ctr": 19.287, "uctr": 8.599, "cpc": 0.13, "cpm": 0.25, "clicks": 192, "starts": "2025-11-30", "ends": "2025-12-06"}, {"campaign": "شقق للعائلات", "ad": "شقق للإيجار - عائلات فقط", "business": "Real Estate", "status": "not_delivering", "reach": 429503, "impressions": 442845, "frequency": 1.03, "spend": 81.36, "results": 429503, "resultType": "Reach", "cpr": 0.189, "ctr": 32.63, "uctr": 12.712, "cpc": 0.056, "cpm": 0.18, "clicks": 562, "starts": "2024-08-14", "ends": "2024-08-20"}, {"campaign": "فيلا للإيجار", "ad": "فيلا للإيجار - للعائلات فقط", "business": "Real Estate", "status": "not_delivering", "reach": 407679, "impressions": 413717, "frequency": 1.01, "spend": 80.95, "results": 407679, "resultType": "Reach", "cpr": 0.199, "ctr": 24.123, "uctr": 14.055, "cpc": 0.081, "cpm": 0.2, "clicks": 581, "starts": "2024-08-14", "ends": "2024-08-20"}, {"campaign": "شقة للإيجار - ميدان حولي", "ad": "مخصصة للعائلات", "business": "Real Estate", "status": "not_delivering", "reach": 225392, "impressions": 339062, "frequency": 1.5, "spend": 80.51, "results": 225392, "resultType": "Reach", "cpr": 0.357, "ctr": 23.595, "uctr": 3.594, "cpc": 0.101, "cpm": 0.24, "clicks": 81, "starts": "2025-11-11", "ends": "2025-11-17"}, {"campaign": "منطقة صباح السالم", "ad": "مساحة الشقة 84متر", "business": "Real Estate", "status": "not_delivering", "reach": 229523, "impressions": 345071, "frequency": 1.5, "spend": 80.49, "results": 229523, "resultType": "Reach", "cpr": 0.351, "ctr": 20.46, "uctr": 4.095, "cpc": 0.114, "cpm": 0.23, "clicks": 94, "starts": "2025-11-11", "ends": "2025-11-17"}, {"campaign": "تملك الفخامة و استمتع مع", "ad": "بمقاسات مختلفه", "business": "Real Estate", "status": "not_delivering", "reach": 143072, "impressions": 159047, "frequency": 1.11, "spend": 80.42, "results": 143072, "resultType": "Reach", "cpr": 0.562, "ctr": 29.111, "uctr": 16.984, "cpc": 0.174, "cpm": 0.51, "clicks": 245, "starts": "2025-11-20", "ends": "2025-11-26"}, {"campaign": "مكتب استثماري للايجار", "ad": "مبنى جديد", "business": "Real Estate", "status": "not_delivering", "reach": 212021, "impressions": 326287, "frequency": 1.54, "spend": 76.26, "results": 212021, "resultType": "Reach", "cpr": 0.36, "ctr": 21.178, "uctr": 15.093, "cpc": 0.11, "cpm": 0.23, "clicks": 320, "starts": "2025-04-15", "ends": "2025-04-21"}, {"campaign": "مثلوج الأساي", "ad": "بمكونات طبيعية", "business": "AcaiBrazil", "status": "not_delivering", "reach": 169711, "impressions": 212148, "frequency": 1.25, "spend": 75.91, "results": 169711, "resultType": "Reach", "cpr": 0.447, "ctr": 18.148, "uctr": 2.71, "cpc": 0.197, "cpm": 0.36, "clicks": 47, "starts": "2025-11-20", "ends": "2025-11-26"}, {"campaign": "فيلا للإيجار", "ad": "مخصصة للعائلات - سكني فقط", "business": "Real Estate", "status": "not_delivering", "reach": 194389, "impressions": 295043, "frequency": 1.52, "spend": 74.25, "results": 194389, "resultType": "Reach", "cpr": 0.382, "ctr": 17.794, "uctr": 3.447, "cpc": 0.141, "cpm": 0.25, "clicks": 68, "starts": "2025-11-19", "ends": "2025-11-25"}, {"campaign": "ألواح بديل الخشب", "ad": "Plastic Boards", "business": "Labti Boards", "status": "not_delivering", "reach": 199192, "impressions": 294018, "frequency": 1.48, "spend": 73.88, "results": 199192, "resultType": "Reach", "cpr": 0.371, "ctr": 9.013, "uctr": 6.376, "cpc": 0.279, "cpm": 0.25, "clicks": 128, "starts": "2025-11-19", "ends": "2025-11-25"}, {"campaign": "شقة فاخره طابق كامل للإيجار", "ad": "348 متر", "business": "Real Estate", "status": "not_delivering", "reach": 190760, "impressions": 278964, "frequency": 1.46, "spend": 73.84, "results": 190760, "resultType": "Reach", "cpr": 0.387, "ctr": 15.737, "uctr": 3.932, "cpc": 0.168, "cpm": 0.26, "clicks": 75, "starts": "2025-11-19", "ends": "2025-11-25"}, {"campaign": "شقق للإيجار في شارع سيد ياسين", "ad": "شارع سيد ياسين", "business": "Real Estate", "status": "not_delivering", "reach": 457583, "impressions": 459721, "frequency": 1.0, "spend": 73.5, "results": 457583, "resultType": "Reach", "cpr": 0.161, "ctr": 31.65, "uctr": 12.916, "cpc": 0.051, "cpm": 0.16, "clicks": 591, "starts": "2024-08-04", "ends": "2024-08-10"}, {"campaign": "بديل معاكس الخشب", "ad": "ألواح لابتي", "business": "Labti Boards", "status": "not_delivering", "reach": 203432, "impressions": 319873, "frequency": 1.57, "spend": 73.0, "results": 203432, "resultType": "Reach", "cpr": 0.359, "ctr": 9.035, "uctr": 2.949, "cpc": 0.253, "cpm": 0.23, "clicks": 60, "starts": "2025-03-24", "ends": "2025-03-30"}, {"campaign": "Plastic Boards", "ad": "بديل الخشب", "business": "Labti Boards", "status": "not_delivering", "reach": 444594, "impressions": 456995, "frequency": 1.03, "spend": 72.74, "results": 444594, "resultType": "Reach", "cpr": 0.164, "ctr": 17.177, "uctr": 9.739, "cpc": 0.093, "cpm": 0.16, "clicks": 433, "starts": "2024-08-05", "ends": "2024-08-11"}, {"campaign": "Plastic Boards", "ad": "أهم معلومات عن ألواح لابتي", "business": "Labti Boards", "status": "not_delivering", "reach": 191909, "impressions": 273416, "frequency": 1.42, "spend": 72.44, "results": 191909, "resultType": "Reach", "cpr": 0.377, "ctr": 11.631, "uctr": 0.938, "cpc": 0.228, "cpm": 0.26, "clicks": 18, "starts": "2025-11-30", "ends": "2025-12-06"}, {"campaign": "smart pools", "ad": "ريح بالك مع smart pools", "business": "Smart Pools", "status": "not_delivering", "reach": 178174, "impressions": 236336, "frequency": 1.33, "spend": 72.35, "results": 178174, "resultType": "Reach", "cpr": 0.406, "ctr": 16.629, "uctr": 12.404, "cpc": 0.184, "cpm": 0.31, "clicks": 221, "starts": "2025-11-30", "ends": "2025-12-06"}, {"campaign": "استمتعوا بفوائد فاكهة الآساي", "ad": "آساي البرازيل", "business": "AcaiBrazil", "status": "not_delivering", "reach": 224587, "impressions": 461708, "frequency": 2.06, "spend": 72.11, "results": 224587, "resultType": "Reach", "cpr": 0.321, "ctr": 7.732, "uctr": 4.364, "cpc": 0.202, "cpm": 0.16, "clicks": 98, "starts": "2025-07-09", "ends": "2025-07-22"}, {"campaign": "شقة سكنية في صباح السالم", "ad": "شقة للإيجار", "business": "Real Estate", "status": "not_delivering", "reach": 350443, "impressions": 354033, "frequency": 1.01, "spend": 71.58, "results": 350443, "resultType": "Reach", "cpr": 0.204, "ctr": 27.709, "uctr": 10.558, "cpc": 0.073, "cpm": 0.2, "clicks": 370, "starts": "2024-07-24", "ends": "2024-07-30"}, {"campaign": "ANY TIME ACAI", "ad": "ACAI BRAZIL", "business": "AcaiBrazil", "status": "not_delivering", "reach": 345880, "impressions": 551225, "frequency": 1.59, "spend": 71.42, "results": 345880, "resultType": "Reach", "cpr": 0.206, "ctr": 7.837, "uctr": 3.469, "cpc": 0.165, "cpm": 0.13, "clicks": 120, "starts": "2025-04-03", "ends": "2025-04-09"}, {"campaign": "بديل للألواح المعاكس", "ad": "ألواح البلاستيكية بديل المعاكس الخشبي", "business": "Labti Boards", "status": "not_delivering", "reach": 291783, "impressions": 458397, "frequency": 1.57, "spend": 70.49, "results": 291783, "resultType": "Reach", "cpr": 0.242, "ctr": 9.206, "uctr": 5.758, "cpc": 0.167, "cpm": 0.15, "clicks": 168, "starts": "2025-04-08", "ends": "2025-04-14"}, {"campaign": "Instagram post: ‎شركة لابتي الرائدة في مجال...", "ad": "Instagram post: ‎شركة لابتي الرائدة في مجال...", "business": "Labti Boards", "status": "not_delivering", "reach": 38204, "impressions": 82855, "frequency": 2.17, "spend": 69.95, "results": 585, "resultType": "Link clicks", "cpr": 0.12, "ctr": 108.382, "uctr": 142.132, "cpc": 0.078, "cpm": 0.84, "clicks": 585, "starts": "2025-11-09", "ends": "2025-11-16"}, {"campaign": "Instagram post: ‎شركة لابتي الرائدة في مجال...", "ad": "Instagram post: ‎شركة لابتي الرائدة في مجال...", "business": "Labti Boards", "status": "not_delivering", "reach": 6210, "impressions": 9366, "frequency": 1.51, "spend": 69.93, "results": 200, "resultType": "Link clicks", "cpr": 0.35, "ctr": 260.517, "uctr": 276.973, "cpc": 0.287, "cpm": 7.47, "clicks": 200, "starts": "2025-11-19", "ends": "2025-11-26"}, {"campaign": "Instagram post: ‎مثلوج الآساي هو غذاء طبيعي ١٠٠%...", "ad": "Instagram post: ‎مثلوج الآساي هو غذاء طبيعي ١٠٠%...", "business": "AcaiBrazil", "status": "not_delivering", "reach": 5705, "impressions": 8271, "frequency": 1.45, "spend": 69.74, "results": 206, "resultType": "Instagram profile visits", "cpr": 0.339, "ctr": 249.063, "uctr": 340.053, "cpc": 0.339, "cpm": 8.43, "clicks": 212, "starts": "2024-03-24", "ends": "2024-03-31"}, {"campaign": "Instagram post: ‎للإيجار في منطقة حولي  محل على...", "ad": "Instagram post: ‎للإيجار في منطقة حولي  محل على...", "business": "Real Estate", "status": "not_delivering", "reach": 14665, "impressions": 28720, "frequency": 1.96, "spend": 68.13, "results": 26, "resultType": "Messaging conversations started", "cpr": 2.62, "ctr": 426.532, "uctr": 86.601, "cpc": 0.056, "cpm": 2.37, "clicks": 138, "starts": "2024-03-24", "ends": "2024-03-31"}, {"campaign": "Instagram post: ‎تمتع بتجربة سباحة لن تتكرر مع...", "ad": "Instagram post: ‎تمتع بتجربة سباحة لن تتكرر مع...", "business": "Smart Pools", "status": "not_delivering", "reach": 4307, "impressions": 7843, "frequency": 1.82, "spend": 67.69, "results": 0, "resultType": "Instagram profile visits", "cpr": 0, "ctr": 303.455, "uctr": 515.44, "cpc": 0.284, "cpm": 8.63, "clicks": 233, "starts": "2023-02-14", "ends": "2023-02-28"}, {"campaign": "Instagram post: ‎شركة لابتي الرائدة في مجال...", "ad": "Instagram post: ‎شركة لابتي الرائدة في مجال...", "business": "Labti Boards", "status": "not_delivering", "reach": 3708, "impressions": 6474, "frequency": 1.75, "spend": 65.81, "results": 0, "resultType": "Landing page views", "cpr": 0, "ctr": 267.223, "uctr": 409.924, "cpc": 0.38, "cpm": 10.17, "clicks": 187, "starts": "2025-11-30", "ends": "2025-12-06"}, {"campaign": "محل للإيجار في منطقة حولي", "ad": "محل على الأسود للإيجار في حولي", "business": "Real Estate", "status": "not_delivering", "reach": 396537, "impressions": 405007, "frequency": 1.02, "spend": 65.37, "results": 396537, "resultType": "Reach", "cpr": 0.165, "ctr": 21.901, "uctr": 10.037, "cpc": 0.074, "cpm": 0.16, "clicks": 405, "starts": "2024-08-04", "ends": "2024-08-10"}, {"campaign": "مكاتب للإيجار في مجمع بالفروانية", "ad": "مكاتب للإيجار", "business": "Real Estate", "status": "not_delivering", "reach": 394577, "impressions": 394577, "frequency": 1.0, "spend": 65.2, "results": 394577, "resultType": "Reach", "cpr": 0.165, "ctr": 28.258, "uctr": 5.347, "cpc": 0.058, "cpm": 0.17, "clicks": 212, "starts": "2024-07-25", "ends": "2024-07-31"}, {"campaign": "مكاتب للإيجار في حولي / النقرة", "ad": "حولي / النقره", "business": "Real Estate", "status": "not_delivering", "reach": 507306, "impressions": 515465, "frequency": 1.02, "spend": 64.53, "results": 507306, "resultType": "Reach", "cpr": 0.127, "ctr": 12.222, "uctr": 10.802, "cpc": 0.102, "cpm": 0.13, "clicks": 548, "starts": "2024-07-24", "ends": "2024-07-30"}, {"campaign": "للإيجار في منطقة حولي", "ad": "للإيجار في منطقة حولي محل على الأسود", "business": "Real Estate", "status": "not_delivering", "reach": 293641, "impressions": 303279, "frequency": 1.03, "spend": 63.93, "results": 293641, "resultType": "Reach", "cpr": 0.218, "ctr": 22.85, "uctr": 11.34, "cpc": 0.092, "cpm": 0.21, "clicks": 336, "starts": "2024-07-24", "ends": "2024-07-30"}, {"campaign": "Plastic Boards", "ad": "Boards", "business": "Labti Boards", "status": "not_delivering", "reach": 305615, "impressions": 317742, "frequency": 1.04, "spend": 63.89, "results": 305615, "resultType": "Reach", "cpr": 0.209, "ctr": 17.152, "uctr": 9.98, "cpc": 0.117, "cpm": 0.2, "clicks": 310, "starts": "2024-07-24", "ends": "2024-07-30"}, {"campaign": "Instagram post: ‎تتشرف شركة لابتي  بدعوتكم...", "ad": "Instagram post: ‎تتشرف شركة لابتي  بدعوتكم...", "business": "Labti Boards", "status": "not_delivering", "reach": 9171, "impressions": 16170, "frequency": 1.76, "spend": 59.92, "results": 204, "resultType": "Link clicks", "cpr": 0.294, "ctr": 125.541, "uctr": 188.638, "cpc": 0.295, "cpm": 3.71, "clicks": 204, "starts": "2026-01-08", "ends": "2026-01-14"}, {"campaign": "أحواضنا الذكية", "ad": "smart pools", "business": "Smart Pools", "status": "not_delivering", "reach": 166694, "impressions": 260576, "frequency": 1.56, "spend": 57.96, "results": 166694, "resultType": "Reach", "cpr": 0.348, "ctr": 7.944, "uctr": 3.059, "cpc": 0.28, "cpm": 0.22, "clicks": 51, "starts": "2025-03-26", "ends": "2025-04-01"}, {"campaign": "عقارات", "ad": "تبي تبني عماره أو مجمع", "business": "Real Estate", "status": "not_delivering", "reach": 230749, "impressions": 233144, "frequency": 1.01, "spend": 54.03, "results": 230749, "resultType": "Reach", "cpr": 0.234, "ctr": 16.685, "uctr": 6.717, "cpc": 0.139, "cpm": 0.23, "clicks": 156, "starts": "2024-03-28", "ends": "2024-04-03"}, {"campaign": "smart pools", "ad": "New Awareness ad", "business": "Smart Pools", "status": "not_delivering", "reach": 69540, "impressions": 69540, "frequency": 1.0, "spend": 53.99, "results": 69540, "resultType": "Reach", "cpr": 0.776, "ctr": 7.765, "uctr": 3.02, "cpc": 1.0, "cpm": 0.78, "clicks": 21, "starts": "2024-03-27", "ends": "2024-04-02"}, {"campaign": "شقة سكنية للإيجار في صباح السالم على الشارع الرئيسي", "ad": "3 Tower", "business": "Real Estate", "status": "not_delivering", "reach": 230924, "impressions": 241713, "frequency": 1.05, "spend": 49.03, "results": 230924, "resultType": "Reach", "cpr": 0.212, "ctr": 19.114, "uctr": 8.271, "cpc": 0.106, "cpm": 0.2, "clicks": 191, "starts": "2024-07-25", "ends": "2024-07-31"}, {"campaign": "حضر لصيفك مع Smart Pools", "ad": "smart pools", "business": "Smart Pools", "status": "not_delivering", "reach": 4097, "impressions": 5656, "frequency": 1.38, "spend": 45.55, "results": 213, "resultType": "Instagram profile visits", "cpr": 0.214, "ctr": 357.143, "uctr": 466.195, "cpc": 0.225, "cpm": 8.05, "clicks": 210, "starts": "2025-04-27", "ends": "2025-05-04"}, {"campaign": "ICED ACAI", "ad": "ACAI", "business": "AcaiBrazil", "status": "not_delivering", "reach": 221270, "impressions": 293390, "frequency": 1.33, "spend": 45.0, "results": 221270, "resultType": "Reach", "cpr": 0.203, "ctr": 10.021, "uctr": 1.085, "cpc": 0.153, "cpm": 0.15, "clicks": 25, "starts": "2024-12-30", "ends": "2025-01-06"}, {"campaign": "بديل ألواح المعاكس الخشبية", "ad": "الآن في الكويت", "business": "Labti Boards", "status": "not_delivering", "reach": 100213, "impressions": 117632, "frequency": 1.17, "spend": 43.79, "results": 100213, "resultType": "Reach", "cpr": 0.437, "ctr": 21.763, "uctr": 13.571, "cpc": 0.171, "cpm": 0.37, "clicks": 137, "starts": "2025-10-25", "ends": "2025-10-31"}, {"campaign": "رشاقة من قلب الطبيعة", "ad": "Acai Brazil KW", "business": "AcaiBrazil", "status": "not_delivering", "reach": 148468, "impressions": 217337, "frequency": 1.46, "spend": 43.52, "results": 148468, "resultType": "Reach", "cpr": 0.293, "ctr": 9.432, "uctr": 6.264, "cpc": 0.212, "cpm": 0.2, "clicks": 93, "starts": "2025-10-18", "ends": "2025-10-24"}, {"campaign": "الطعم منعش", "ad": "مثلوج الآساي", "business": "AcaiBrazil", "status": "not_delivering", "reach": 131334, "impressions": 197263, "frequency": 1.5, "spend": 43.45, "results": 131334, "resultType": "Reach", "cpr": 0.331, "ctr": 12.724, "uctr": 8.223, "cpc": 0.173, "cpm": 0.22, "clicks": 108, "starts": "2025-10-25", "ends": "2025-10-31"}, {"campaign": "شقة للإيجار + روف", "ad": "مساحة 110", "business": "Real Estate", "status": "not_delivering", "reach": 120479, "impressions": 178139, "frequency": 1.48, "spend": 43.31, "results": 120479, "resultType": "Reach", "cpr": 0.359, "ctr": 16.223, "uctr": 6.308, "cpc": 0.15, "cpm": 0.24, "clicks": 78, "starts": "2025-12-13", "ends": "2025-12-19"}, {"campaign": "فيلا بمنطقة أبو فطيرة", "ad": "للإيجار مخصصة للعائلات", "business": "Real Estate", "status": "not_delivering", "reach": 142892, "impressions": 191788, "frequency": 1.34, "spend": 43.25, "results": 142892, "resultType": "Reach", "cpr": 0.303, "ctr": 19.605, "uctr": 9.238, "cpc": 0.115, "cpm": 0.23, "clicks": 133, "starts": "2026-02-12", "ends": "2026-02-18"}, {"campaign": "شقه سكنية - صباح السالم", "ad": "صباح السالم قطعة 2- مخصصة للعائلات", "business": "Real Estate", "status": "not_delivering", "reach": 136183, "impressions": 184179, "frequency": 1.35, "spend": 43.02, "results": 136183, "resultType": "Reach", "cpr": 0.316, "ctr": 13.628, "uctr": 7.27, "cpc": 0.171, "cpm": 0.23, "clicks": 101, "starts": "2026-02-12", "ends": "2026-02-18"}, {"campaign": "فيلا في المسايل", "ad": "336A", "business": "Real Estate", "status": "not_delivering", "reach": 138316, "impressions": 191901, "frequency": 1.39, "spend": 42.91, "results": 138316, "resultType": "Reach", "cpr": 0.31, "ctr": 18.499, "uctr": 8.965, "cpc": 0.121, "cpm": 0.22, "clicks": 124, "starts": "2026-02-12", "ends": "2026-02-18"}, {"campaign": "ريح بالك", "ad": "مع SMART POOLS", "business": "AcaiBrazil", "status": "not_delivering", "reach": 140981, "impressions": 216141, "frequency": 1.53, "spend": 42.86, "results": 140981, "resultType": "Reach", "cpr": 0.304, "ctr": 15.916, "uctr": 15.179, "cpc": 0.125, "cpm": 0.2, "clicks": 214, "starts": "2025-10-30", "ends": "2025-11-05"}, {"campaign": "شقة طابقية في المسايل", "ad": "للإيجار مخصصه للعائلات", "business": "Real Estate", "status": "not_delivering", "reach": 151595, "impressions": 192566, "frequency": 1.27, "spend": 42.78, "results": 151595, "resultType": "Reach", "cpr": 0.282, "ctr": 20.512, "uctr": 6.86, "cpc": 0.108, "cpm": 0.22, "clicks": 104, "starts": "2026-02-12", "ends": "2026-02-18"}, {"campaign": "بيت دوبليكس", "ad": "سرداب + أرضي", "business": "Real Estate", "status": "not_delivering", "reach": 121298, "impressions": 163842, "frequency": 1.35, "spend": 42.53, "results": 121298, "resultType": "Reach", "cpr": 0.351, "ctr": 22.094, "uctr": 1.154, "cpc": 0.117, "cpm": 0.26, "clicks": 14, "starts": "2025-10-14", "ends": "2025-10-20"}, {"campaign": "شقة فاخره طابق كامل للإيجار", "ad": "عقار رقم 216", "business": "Real Estate", "status": "not_delivering", "reach": 243544, "impressions": 339035, "frequency": 1.39, "spend": 42.48, "results": 243544, "resultType": "Reach", "cpr": 0.174, "ctr": 23.567, "uctr": 7.186, "cpc": 0.053, "cpm": 0.13, "clicks": 177, "starts": "2026-03-04", "ends": "2026-03-10"}, {"campaign": "شقة سكنية في مجمع  صباح السالم", "ad": "مساحة الشقة 129 متر", "business": "Real Estate", "status": "not_delivering", "reach": 242089, "impressions": 328129, "frequency": 1.36, "spend": 42.46, "results": 242089, "resultType": "Reach", "cpr": 0.175, "ctr": 17.737, "uctr": 7.187, "cpc": 0.073, "cpm": 0.13, "clicks": 174, "starts": "2026-03-04", "ends": "2026-03-10"}, {"campaign": "فيلا بمنطقة أبو فطيرة", "ad": "أبو فطيره قطعة 2", "business": "Real Estate", "status": "not_delivering", "reach": 234101, "impressions": 325733, "frequency": 1.39, "spend": 42.23, "results": 234101, "resultType": "Reach", "cpr": 0.18, "ctr": 18.451, "uctr": 8.629, "cpc": 0.07, "cpm": 0.13, "clicks": 202, "starts": "2026-03-04", "ends": "2026-03-10"}, {"campaign": "بديل ألواح المعاكس الخشبية", "ad": "Plastic Boards", "business": "Labti Boards", "status": "not_delivering", "reach": 163729, "impressions": 247066, "frequency": 1.51, "spend": 42.21, "results": 163729, "resultType": "Reach", "cpr": 0.258, "ctr": 12.021, "uctr": 5.13, "cpc": 0.142, "cpm": 0.17, "clicks": 84, "starts": "2025-06-15", "ends": "2025-06-21"}, {"campaign": "بيت دوبليكس في منطقة إشبيلية", "ad": "مخصصة للعائلات", "business": "Real Estate", "status": "not_delivering", "reach": 126873, "impressions": 186325, "frequency": 1.47, "spend": 42.07, "results": 126873, "resultType": "Reach", "cpr": 0.332, "ctr": 13.095, "uctr": 2.522, "cpc": 0.172, "cpm": 0.23, "clicks": 32, "starts": "2025-10-30", "ends": "2025-11-05"}, {"campaign": "مجمع صباح السالم قطعة 2", "ad": "مساحة 154 متر مربع", "business": "Real Estate", "status": "not_delivering", "reach": 235304, "impressions": 321476, "frequency": 1.37, "spend": 41.99, "results": 235304, "resultType": "Reach", "cpr": 0.178, "ctr": 15.46, "uctr": 10.37, "cpc": 0.084, "cpm": 0.13, "clicks": 245, "starts": "2026-03-04", "ends": "2026-03-10"}, {"campaign": "دوبليكس فاخر في منطقة المسايل", "ad": "مساحة 430 متر", "business": "Real Estate", "status": "not_delivering", "reach": 137620, "impressions": 190446, "frequency": 1.38, "spend": 41.86, "results": 137620, "resultType": "Reach", "cpr": 0.304, "ctr": 13.075, "uctr": 3.197, "cpc": 0.168, "cpm": 0.22, "clicks": 44, "starts": "2025-10-30", "ends": "2025-11-05"}, {"campaign": "فيلا في المسايل للإيجار", "ad": "4 أدوار", "business": "Real Estate", "status": "not_delivering", "reach": 128227, "impressions": 184941, "frequency": 1.44, "spend": 41.78, "results": 128227, "resultType": "Reach", "cpr": 0.326, "ctr": 13.356, "uctr": 0.702, "cpc": 0.169, "cpm": 0.23, "clicks": 9, "starts": "2025-10-30", "ends": "2025-11-05"}, {"campaign": "شقة + روف للإيجار", "ad": "110متر", "business": "Real Estate", "status": "not_delivering", "reach": 232760, "impressions": 327720, "frequency": 1.41, "spend": 41.76, "results": 232760, "resultType": "Reach", "cpr": 0.179, "ctr": 18.43, "uctr": 4.554, "cpc": 0.069, "cpm": 0.13, "clicks": 107, "starts": "2026-03-04", "ends": "2026-03-10"}, {"campaign": "نكهات تروي العطش و تنعش الروح", "ad": "تروي العطش", "business": "AcaiBrazil", "status": "not_delivering", "reach": 151648, "impressions": 226572, "frequency": 1.49, "spend": 41.74, "results": 151648, "resultType": "Reach", "cpr": 0.275, "ctr": 7.989, "uctr": 1.385, "cpc": 0.231, "cpm": 0.18, "clicks": 21, "starts": "2025-04-27", "ends": "2025-05-03"}, {"campaign": "توفر عليك تكلفة", "ad": "smart pools", "business": "Real Estate", "status": "not_delivering", "reach": 128237, "impressions": 188790, "frequency": 1.47, "spend": 41.52, "results": 128237, "resultType": "Reach", "cpr": 0.324, "ctr": 8.793, "uctr": 6.862, "cpc": 0.25, "cpm": 0.22, "clicks": 88, "starts": "2025-10-23", "ends": "2025-10-29"}, {"campaign": "صباحك فريش", "ad": "آساي البرازيل", "business": "AcaiBrazil", "status": "not_delivering", "reach": 125855, "impressions": 180845, "frequency": 1.44, "spend": 41.51, "results": 125855, "resultType": "Reach", "cpr": 0.33, "ctr": 14.819, "uctr": 10.806, "cpc": 0.155, "cpm": 0.23, "clicks": 136, "starts": "2025-11-03", "ends": "2025-11-09"}, {"campaign": "للإيجار – دوبلكس فاخر", "ad": "منزل رقم 188", "business": "Real Estate", "status": "not_delivering", "reach": 224153, "impressions": 308345, "frequency": 1.38, "spend": 41.51, "results": 224153, "resultType": "Reach", "cpr": 0.185, "ctr": 22.053, "uctr": 0.848, "cpc": 0.061, "cpm": 0.13, "clicks": 22, "starts": "2026-03-04", "ends": "2026-03-10"}, {"campaign": "استمتع بالانتعاش", "ad": "مع حلول فصل الصبف", "business": "AcaiBrazil", "status": "not_delivering", "reach": 154472, "impressions": 227093, "frequency": 1.47, "spend": 41.44, "results": 154472, "resultType": "Reach", "cpr": 0.268, "ctr": 7.046, "uctr": 3.625, "cpc": 0.259, "cpm": 0.18, "clicks": 56, "starts": "2025-05-14", "ends": "2025-05-20"}, {"campaign": "بيت Duplex فاخر", "ad": "بيت Duplex في منطقة المسايل", "business": "Real Estate", "status": "not_delivering", "reach": 128677, "impressions": 199358, "frequency": 1.55, "spend": 41.22, "results": 128677, "resultType": "Reach", "cpr": 0.32, "ctr": 10.935, "uctr": 3.73, "cpc": 0.189, "cpm": 0.21, "clicks": 48, "starts": "2025-03-12", "ends": "2025-03-18"}, {"campaign": "شقق مخصصة للعائلات في منطقة صباح السالم", "ad": "مساحة الشقة 84 متر", "business": "Real Estate", "status": "not_delivering", "reach": 126225, "impressions": 194230, "frequency": 1.54, "spend": 41.2, "results": 126225, "resultType": "Reach", "cpr": 0.326, "ctr": 10.606, "uctr": 3.407, "cpc": 0.2, "cpm": 0.21, "clicks": 43, "starts": "2025-03-12", "ends": "2025-03-18"}, {"campaign": "دوبلكس للإيجار", "ad": "مخصص للعائلات", "business": "Real Estate", "status": "not_delivering", "reach": 135147, "impressions": 189991, "frequency": 1.41, "spend": 41.14, "results": 135147, "resultType": "Reach", "cpr": 0.304, "ctr": 11.422, "uctr": 0.666, "cpc": 0.19, "cpm": 0.22, "clicks": 9, "starts": "2025-10-14", "ends": "2025-10-20"}, {"campaign": "شقق مخصصة للعائلات", "ad": "tower 4", "business": "Real Estate", "status": "not_delivering", "reach": 133618, "impressions": 197887, "frequency": 1.48, "spend": 41.12, "results": 133618, "resultType": "Reach", "cpr": 0.308, "ctr": 11.825, "uctr": 4.116, "cpc": 0.176, "cpm": 0.21, "clicks": 57, "starts": "2025-03-12", "ends": "2025-03-18"}, {"campaign": "دور للإيجار عباره عن ( شقة + روف )", "ad": "مخصصة للعائلات", "business": "Real Estate", "status": "not_delivering", "reach": 129946, "impressions": 188861, "frequency": 1.45, "spend": 41.1, "results": 129946, "resultType": "Reach", "cpr": 0.316, "ctr": 18.162, "uctr": 2.693, "cpc": 0.12, "cpm": 0.22, "clicks": 35, "starts": "2025-10-14", "ends": "2025-10-20"}, {"campaign": "مميزات الأحواض الذكية", "ad": "مميزات", "business": "Smart Pools", "status": "not_delivering", "reach": 149281, "impressions": 224472, "frequency": 1.5, "spend": 41.03, "results": 149281, "resultType": "Reach", "cpr": 0.275, "ctr": 6.059, "uctr": 0.469, "cpc": 0.302, "cpm": 0.18, "clicks": 8, "starts": "2025-06-17", "ends": "2025-06-23"}, {"campaign": "ريح بالك و استمتع", "ad": "ريح بالك مع مسابحنا الذكية", "business": "AcaiBrazil", "status": "not_delivering", "reach": 202449, "impressions": 315535, "frequency": 1.56, "spend": 41.01, "results": 202449, "resultType": "Reach", "cpr": 0.203, "ctr": 8.652, "uctr": 3.952, "cpc": 0.15, "cpm": 0.13, "clicks": 81, "starts": "2025-04-07", "ends": "2025-04-13"}, {"campaign": "As the SEA", "ad": "الأحواض الذكية", "business": "Smart Pools", "status": "not_delivering", "reach": 264487, "impressions": 264644, "frequency": 1.0, "spend": 40.96, "results": 264487, "resultType": "Reach", "cpr": 0.155, "ctr": 10.467, "uctr": 0.681, "cpc": 0.148, "cpm": 0.15, "clicks": 18, "starts": "2024-10-03", "ends": "2024-10-09"}, {"campaign": "مبنى سكني جديد في السالمية", "ad": "مبنى سكني مخصص للعائلات - السالمية", "business": "Real Estate", "status": "not_delivering", "reach": 132781, "impressions": 210157, "frequency": 1.58, "spend": 40.85, "results": 132781, "resultType": "Reach", "cpr": 0.308, "ctr": 17.416, "uctr": 0.904, "cpc": 0.112, "cpm": 0.19, "clicks": 12, "starts": "2025-02-12", "ends": "2025-02-18"}, {"campaign": "شقق في منطقة السالمية", "ad": "مساحة الشقة 87", "business": "Real Estate", "status": "not_delivering", "reach": 130054, "impressions": 195858, "frequency": 1.51, "spend": 40.82, "results": 130054, "resultType": "Reach", "cpr": 0.314, "ctr": 17.462, "uctr": 6.459, "cpc": 0.119, "cpm": 0.21, "clicks": 88, "starts": "2025-03-12", "ends": "2025-03-18"}, {"campaign": "شقة سكنية للإيجار - الجابرية", "ad": "شقة للإيجار للعائلات في الجابرية", "business": "Real Estate", "status": "not_delivering", "reach": 134853, "impressions": 214249, "frequency": 1.59, "spend": 40.78, "results": 134853, "resultType": "Reach", "cpr": 0.302, "ctr": 24.644, "uctr": 0.593, "cpc": 0.077, "cpm": 0.19, "clicks": 8, "starts": "2025-02-16", "ends": "2025-02-22"}, {"campaign": "مسابح سمارت بول", "ad": "smart pools", "business": "Smart Pools", "status": "not_delivering", "reach": 166126, "impressions": 251433, "frequency": 1.51, "spend": 40.78, "results": 166126, "resultType": "Reach", "cpr": 0.245, "ctr": 6.562, "uctr": 0.602, "cpc": 0.247, "cpm": 0.16, "clicks": 10, "starts": "2025-05-06", "ends": "2025-05-12"}, {"campaign": "فيلا في أبو فطيرة", "ad": "فيلا للإيجار مخصصة للعائلات في منظقة أبو فطيرة", "business": "Real Estate", "status": "not_delivering", "reach": 104854, "impressions": 214604, "frequency": 2.05, "spend": 40.77, "results": 104854, "resultType": "Reach", "cpr": 0.389, "ctr": 9.739, "uctr": 2.861, "cpc": 0.195, "cpm": 0.19, "clicks": 30, "starts": "2025-02-13", "ends": "2025-02-19"}, {"campaign": "Instagram post: ‎مبنى سكني جديد في صباح السالم...", "ad": "Instagram post: ‎مبنى سكني جديد في صباح السالم...", "business": "Real Estate", "status": "not_delivering", "reach": 6377, "impressions": 10550, "frequency": 1.65, "spend": 40.76, "results": 0, "resultType": "Instagram profile visits", "cpr": 0, "ctr": 426.54, "uctr": 606.868, "cpc": 0.091, "cpm": 3.86, "clicks": 444, "starts": "2023-02-14", "ends": "2023-02-28"}, {"campaign": "فيلا للإيجار", "ad": "مخصصة للعائلات", "business": "Real Estate", "status": "not_delivering", "reach": 130634, "impressions": 184002, "frequency": 1.41, "spend": 40.76, "results": 130634, "resultType": "Reach", "cpr": 0.312, "ctr": 16.956, "uctr": 0.765, "cpc": 0.131, "cpm": 0.22, "clicks": 10, "starts": "2025-10-14", "ends": "2025-10-20"}, {"campaign": "Instagram post: ‎سهولة تامه في فك الألواح...", "ad": "Instagram post: ‎سهولة تامه في فك الألواح...", "business": "Labti Boards", "status": "not_delivering", "reach": 4674, "impressions": 8150, "frequency": 1.74, "spend": 40.73, "results": 0, "resultType": "Instagram profile visits", "cpr": 0, "ctr": 457.669, "uctr": 712.452, "cpc": 0.109, "cpm": 5.0, "clicks": 366, "starts": "2023-02-14", "ends": "2023-02-28"}, {"campaign": "ألواح لابتي", "ad": "الآن في الكويت", "business": "Labti Boards", "status": "not_delivering", "reach": 144056, "impressions": 229903, "frequency": 1.6, "spend": 40.7, "results": 144056, "resultType": "Reach", "cpr": 0.283, "ctr": 6.785, "uctr": 2.013, "cpc": 0.261, "cpm": 0.18, "clicks": 29, "starts": "2025-04-17", "ends": "2025-04-23"}, {"campaign": "مبنى سكني - مخصص للعائلات", "ad": "صباح السالم قطعة 2", "business": "Real Estate", "status": "not_delivering", "reach": 131543, "impressions": 204205, "frequency": 1.55, "spend": 40.66, "results": 131543, "resultType": "Reach", "cpr": 0.309, "ctr": 8.619, "uctr": 0.608, "cpc": 0.231, "cpm": 0.2, "clicks": 8, "starts": "2025-02-12", "ends": "2025-02-18"}, {"campaign": "بديل لألواح المعاكس الخشبية", "ad": "أفضل بديل للخشب", "business": "Labti Boards", "status": "not_delivering", "reach": 117405, "impressions": 174912, "frequency": 1.49, "spend": 40.62, "results": 117405, "resultType": "Reach", "cpr": 0.346, "ctr": 9.948, "uctr": 5.281, "cpc": 0.233, "cpm": 0.23, "clicks": 62, "starts": "2025-05-22", "ends": "2025-05-28"}, {"campaign": "بديل الخشب", "ad": "ألواح لابتي", "business": "Labti Boards", "status": "not_delivering", "reach": 167279, "impressions": 257986, "frequency": 1.54, "spend": 40.61, "results": 167279, "resultType": "Reach", "cpr": 0.243, "ctr": 7.52, "uctr": 3.049, "cpc": 0.209, "cpm": 0.16, "clicks": 51, "starts": "2025-05-06", "ends": "2025-05-12"}, {"campaign": "لذيذ و صحي", "ad": "آساي البرازيل", "business": "AcaiBrazil", "status": "not_delivering", "reach": 145843, "impressions": 216874, "frequency": 1.49, "spend": 40.59, "results": 145843, "resultType": "Reach", "cpr": 0.278, "ctr": 11.389, "uctr": 7.954, "cpc": 0.164, "cpm": 0.19, "clicks": 116, "starts": "2025-10-09", "ends": "2025-10-15"}, {"campaign": "حضر لصيفك", "ad": "المسابح الذكية", "business": "Smart Pools", "status": "not_delivering", "reach": 125042, "impressions": 184367, "frequency": 1.47, "spend": 40.57, "results": 125042, "resultType": "Reach", "cpr": 0.324, "ctr": 16.435, "uctr": 16.634, "cpc": 0.134, "cpm": 0.22, "clicks": 208, "starts": "2025-04-17", "ends": "2025-04-23"}, {"campaign": "مبنى سكني - مخصص للعائلات", "ad": "مساحة الشقة 84 متر", "business": "Real Estate", "status": "not_delivering", "reach": 166172, "impressions": 244480, "frequency": 1.47, "spend": 40.55, "results": 166172, "resultType": "Reach", "cpr": 0.244, "ctr": 14.234, "uctr": 0.722, "cpc": 0.117, "cpm": 0.17, "clicks": 12, "starts": "2025-05-06", "ends": "2025-05-12"}, {"campaign": "يبرد القلب", "ad": "الأساي البرازيلي", "business": "AcaiBrazil", "status": "not_delivering", "reach": 118172, "impressions": 246580, "frequency": 2.09, "spend": 40.55, "results": 118172, "resultType": "Reach", "cpr": 0.343, "ctr": 8.476, "uctr": 7.193, "cpc": 0.194, "cpm": 0.16, "clicks": 85, "starts": "2025-02-13", "ends": "2025-02-19"}, {"campaign": "إنتعاش مليء بالفيتامينات", "ad": "إنتعاش بالفيتامينات", "business": "AcaiBrazil", "status": "not_delivering", "reach": 180697, "impressions": 268194, "frequency": 1.48, "spend": 40.5, "results": 180697, "resultType": "Reach", "cpr": 0.224, "ctr": 8.725, "uctr": 2.712, "cpc": 0.173, "cpm": 0.15, "clicks": 49, "starts": "2025-05-04", "ends": "2025-05-10"}, {"campaign": "الآساي انتعاش مليء بالفيتامينات", "ad": "استمتعوا بفوائد هذه الفاكهة الرائعة", "business": "AcaiBrazil", "status": "not_delivering", "reach": 173407, "impressions": 255482, "frequency": 1.47, "spend": 40.43, "results": 173407, "resultType": "Reach", "cpr": 0.233, "ctr": 10.255, "uctr": 5.075, "cpc": 0.154, "cpm": 0.16, "clicks": 88, "starts": "2025-04-14", "ends": "2025-04-20"}, {"campaign": "Labti plastic boards", "ad": "for concrete buildings", "business": "Labti Boards", "status": "not_delivering", "reach": 112368, "impressions": 222480, "frequency": 1.98, "spend": 40.31, "results": 112368, "resultType": "Reach", "cpr": 0.359, "ctr": 6.922, "uctr": 4.806, "cpc": 0.262, "cpm": 0.18, "clicks": 54, "starts": "2025-02-13", "ends": "2025-02-19"}, {"campaign": "فيلا للعائلات", "ad": "فيلا أبو فطيرة", "business": "Real Estate", "status": "not_delivering", "reach": 203534, "impressions": 318637, "frequency": 1.57, "spend": 40.28, "results": 203534, "resultType": "Reach", "cpr": 0.198, "ctr": 12.648, "uctr": 2.604, "cpc": 0.1, "cpm": 0.13, "clicks": 54, "starts": "2025-04-03", "ends": "2025-04-09"}, {"campaign": "مسابح سمارت بول", "ad": "الصبف أجمل", "business": "Smart Pools", "status": "not_delivering", "reach": 119781, "impressions": 170747, "frequency": 1.43, "spend": 40.27, "results": 119781, "resultType": "Reach", "cpr": 0.336, "ctr": 7.145, "uctr": 0.835, "cpc": 0.33, "cpm": 0.24, "clicks": 10, "starts": "2025-05-22", "ends": "2025-05-28"}, {"campaign": "مساحة الشقة 84", "ad": "700", "business": "Real Estate", "status": "not_delivering", "reach": 209652, "impressions": 318534, "frequency": 1.52, "spend": 40.21, "results": 209652, "resultType": "Reach", "cpr": 0.192, "ctr": 15.854, "uctr": 3.577, "cpc": 0.08, "cpm": 0.13, "clicks": 75, "starts": "2025-04-03", "ends": "2025-04-09"}, {"campaign": "مبنى في صباح السالم", "ad": "مساحة الشقة 84 متر", "business": "Real Estate", "status": "not_delivering", "reach": 123609, "impressions": 189386, "frequency": 1.53, "spend": 40.14, "results": 123609, "resultType": "Reach", "cpr": 0.325, "ctr": 26.718, "uctr": 1.214, "cpc": 0.079, "cpm": 0.21, "clicks": 15, "starts": "2025-03-18", "ends": "2025-03-24"}, {"campaign": "smart pool المسابح الذكية", "ad": "المسابح الذكية", "business": "Smart Pools", "status": "not_delivering", "reach": 132702, "impressions": 208920, "frequency": 1.57, "spend": 39.83, "results": 132702, "resultType": "Reach", "cpr": 0.3, "ctr": 9.19, "uctr": 0.829, "cpc": 0.207, "cpm": 0.19, "clicks": 11, "starts": "2025-02-12", "ends": "2025-02-18"}, {"campaign": "الواح لابتي البلاستيكية", "ad": "ألواح بلاستيكية", "business": "Labti Boards", "status": "not_delivering", "reach": 229331, "impressions": 229331, "frequency": 1.0, "spend": 39.58, "results": 229331, "resultType": "Reach", "cpr": 0.173, "ctr": 16.962, "uctr": 10.422, "cpc": 0.102, "cpm": 0.17, "clicks": 239, "starts": "2024-10-03", "ends": "2024-10-09"}, {"campaign": "Masayel OASIS", "ad": "فيلا 348متر", "business": "Smart Pools", "status": "not_delivering", "reach": 136553, "impressions": 185169, "frequency": 1.36, "spend": 39.52, "results": 136553, "resultType": "Reach", "cpr": 0.289, "ctr": 23.924, "uctr": 13.768, "cpc": 0.089, "cpm": 0.21, "clicks": 192, "starts": "2025-06-18", "ends": "2025-06-24"}, {"campaign": "بيت دوبليكس مكونة من (سرداب - ارضي )", "ad": "إشبيلية قطعة 4", "business": "Real Estate", "status": "not_delivering", "reach": 227018, "impressions": 308699, "frequency": 1.36, "spend": 39.35, "results": 227018, "resultType": "Reach", "cpr": 0.173, "ctr": 19.76, "uctr": 5.462, "cpc": 0.065, "cpm": 0.13, "clicks": 126, "starts": "2026-03-04", "ends": "2026-03-10"}, {"campaign": "فيلا في المسايل للإيجار", "ad": "المسايل قطعة 1 - شارع 111", "business": "Real Estate", "status": "not_delivering", "reach": 231631, "impressions": 311531, "frequency": 1.34, "spend": 38.99, "results": 231631, "resultType": "Reach", "cpr": 0.168, "ctr": 21.282, "uctr": 8.332, "cpc": 0.059, "cpm": 0.13, "clicks": 194, "starts": "2026-03-04", "ends": "2026-03-10"}, {"campaign": "دور للإيجار في منطقة صباح السالم", "ad": "مساحة الشقة 84متر", "business": "Real Estate", "status": "not_delivering", "reach": 113520, "impressions": 173279, "frequency": 1.53, "spend": 38.29, "results": 113520, "resultType": "Reach", "cpr": 0.337, "ctr": 17.659, "uctr": 5.197, "cpc": 0.125, "cpm": 0.22, "clicks": 59, "starts": "2025-10-30", "ends": "2025-11-05"}, {"campaign": "شقة فاخره طابق كامل للإيجار", "ad": "مخصصة للعائلات", "business": "Real Estate", "status": "not_delivering", "reach": 137864, "impressions": 214969, "frequency": 1.56, "spend": 37.44, "results": 137864, "resultType": "Reach", "cpr": 0.272, "ctr": 13.165, "uctr": 2.684, "cpc": 0.132, "cpm": 0.17, "clicks": 38, "starts": "2025-07-09", "ends": "2025-07-15"}, {"campaign": "آساي البرازيل", "ad": "أجواء عائلية", "business": "AcaiBrazil", "status": "active", "reach": 172504, "impressions": 258519, "frequency": 1.5, "spend": 35.96, "results": 172504, "resultType": "Reach", "cpr": 0.208, "ctr": 13.229, "uctr": 1.797, "cpc": 0.105, "cpm": 0.14, "clicks": 31, "starts": "2026-03-10", "ends": "2026-03-16"}, {"campaign": "منشور Instagram: ‏من أعمال شركة لابتي للتجارة...", "ad": "منشور Instagram: ‏من أعمال شركة لابتي للتجارة...", "business": "Labti Boards", "status": "not_delivering", "reach": 1169, "impressions": 2212, "frequency": 1.89, "spend": 34.99, "results": 107, "resultType": "Instagram profile visits", "cpr": 0.327, "ctr": 465.642, "uctr": 761.334, "cpc": 0.34, "cpm": 15.82, "clicks": 105, "starts": "2025-02-24", "ends": "2025-03-03"}, {"campaign": "Instagram post: #a #acai #ai #delivery #acaibowl...", "ad": "Instagram post: #a #acai #ai #delivery #acaibowl...", "business": "AcaiBrazil", "status": "not_delivering", "reach": 6038, "impressions": 7985, "frequency": 1.32, "spend": 34.94, "results": 158, "resultType": "Instagram profile visits", "cpr": 0.221, "ctr": 204.133, "uctr": 243.458, "cpc": 0.214, "cpm": 4.38, "clicks": 165, "starts": "2024-01-16", "ends": "2024-01-23"}, {"campaign": "Instagram post: ‎شركة لابتي الرائدة في مجال...", "ad": "Instagram post: ‎شركة لابتي الرائدة في مجال...", "business": "Labti Boards", "status": "not_delivering", "reach": 10179, "impressions": 20134, "frequency": 1.98, "spend": 34.93, "results": 113, "resultType": "actions:visit_instagram_profile", "cpr": 0.309, "ctr": 56.621, "uctr": 96.277, "cpc": 0.306, "cpm": 1.73, "clicks": 117, "starts": "2026-03-04", "ends": "2026-03-11"}, {"campaign": "فيلا للإيجار", "ad": "فيلا للعائلات فقط", "business": "Real Estate", "status": "not_delivering", "reach": 102353, "impressions": 153080, "frequency": 1.5, "spend": 32.62, "results": 102353, "resultType": "Reach", "cpr": 0.319, "ctr": 10.975, "uctr": 1.661, "cpc": 0.194, "cpm": 0.21, "clicks": 17, "starts": "2025-03-26", "ends": "2025-04-01"}, {"campaign": "إنتعاش ملئ بالفيتامينات", "ad": "إنتعاش بالفيتامينات", "business": "AcaiBrazil", "status": "not_delivering", "reach": 116289, "impressions": 170018, "frequency": 1.46, "spend": 32.61, "results": 116289, "resultType": "Reach", "cpr": 0.28, "ctr": 8.234, "uctr": 4.214, "cpc": 0.233, "cpm": 0.19, "clicks": 49, "starts": "2025-03-26", "ends": "2025-04-01"}, {"campaign": "بناية في منطقة صباح السالم", "ad": "مساحة الشقة 84", "business": "Real Estate", "status": "not_delivering", "reach": 102178, "impressions": 151555, "frequency": 1.48, "spend": 32.41, "results": 102178, "resultType": "Reach", "cpr": 0.317, "ctr": 28.9, "uctr": 1.37, "cpc": 0.074, "cpm": 0.21, "clicks": 15, "starts": "2025-03-26", "ends": "2025-04-01"}, {"campaign": "Healthy but", "ad": "ACAI BRAZIL", "business": "AcaiBrazil", "status": "not_delivering", "reach": 117185, "impressions": 174947, "frequency": 1.49, "spend": 28.55, "results": 117185, "resultType": "Reach", "cpr": 0.244, "ctr": 8.574, "uctr": 3.584, "cpc": 0.19, "cpm": 0.16, "clicks": 42, "starts": "2025-06-16", "ends": "2025-06-22"}, {"campaign": "Instagram post: Healthy acai smoothie and Bowl is...", "ad": "Instagram post: Healthy acai smoothie and Bowl is...", "business": "AcaiBrazil", "status": "not_delivering", "reach": 3975, "impressions": 5167, "frequency": 1.3, "spend": 22.96, "results": 145, "resultType": "Instagram profile visits", "cpr": 0.158, "ctr": 278.692, "uctr": 339.623, "cpc": 0.159, "cpm": 4.44, "clicks": 144, "starts": "2023-11-07", "ends": "2023-11-17"}, {"campaign": "Instagram post: ‎يسعدنا ان نقدم لكم الاساي من...", "ad": "Instagram post: ‎يسعدنا ان نقدم لكم الاساي من...", "business": "AcaiBrazil", "status": "archived", "reach": 1967, "impressions": 2590, "frequency": 1.32, "spend": 14.5, "results": 0, "resultType": "Instagram profile visits", "cpr": 0, "ctr": 169.884, "uctr": 188.104, "cpc": 0.33, "cpm": 5.6, "clicks": 44, "starts": "2023-02-14", "ends": "2023-02-21"}, {"campaign": "Instagram post: ‎أعمال شركة لابتي للتجارة العامة...", "ad": "Instagram post: ‎أعمال شركة لابتي للتجارة العامة...", "business": "Labti Boards", "status": "not_delivering", "reach": 460, "impressions": 563, "frequency": 1.22, "spend": 5.14, "results": 0, "resultType": "Instagram profile visits", "cpr": 0, "ctr": 301.954, "uctr": 347.826, "cpc": 0.302, "cpm": 9.13, "clicks": 18, "starts": "2023-02-09", "ends": "2023-02-16"}];
+
+let ab='all',aSt='all',q='',sf='spend',sd=-1,dF='2020-10-17',dT='2026-03-15';
+let dci=null,bci=null;
+const f=(n,d=0)=>n==null?'—':Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fk=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1000?Math.round(n/1000)+'K':String(n);
+const fp=n=>n>0?n.toFixed(2)+'%':'—';
+const fd=(n,d=2)=>n>0?'$'+n.toFixed(d):'—';
+
+function inRange(r){
+  if(!r.starts)return true;
+  const s=r.starts,e=r.ends&&r.ends!=='Ongoing'?r.ends:'2026-12-31';
+  return s<=dT&&e>=dF;
+}
+
+function gf(){
+  return D.filter(r=>{
+    if(!inRange(r))return false;
+    if(ab!=='all'&&r.business!==ab)return false;
+    if(aSt==='active'&&r.status!=='active')return false;
+    if(aSt==='paid'&&r.spend===0)return false;
+    if(q&&!r.campaign.toLowerCase().includes(q)&&!r.ad.toLowerCase().includes(q))return false;
+    return true;
+  });
+}
+function gs(d){return[...d].sort((a,b)=>typeof a[sf]==='string'?sd*a[sf].localeCompare(b[sf]):sd*(a[sf]-b[sf]));}
+
+function sp(btn){
+  const p=btn.dataset.p,now=new Date('2026-03-15');
+  let fr='2020-10-17',to='2026-03-15';
+  if(p==='7d'){const d=new Date(now);d.setDate(d.getDate()-7);fr=d.toISOString().slice(0,10);}
+  else if(p==='30d'){const d=new Date(now);d.setDate(d.getDate()-30);fr=d.toISOString().slice(0,10);}
+  else if(p==='90d'){const d=new Date(now);d.setDate(d.getDate()-90);fr=d.toISOString().slice(0,10);}
+  else if(p==='2026'){fr='2026-01-01';to='2026-12-31';}
+  else if(p==='2025'){fr='2025-01-01';to='2025-12-31';}
+  else if(p==='2024'){fr='2024-01-01';to='2024-12-31';}
+  else if(p==='2023'){fr='2023-01-01';to='2023-12-31';}
+  dF=fr;dT=to;
+  document.getElementById('dFrom').value=fr;
+  document.getElementById('dTo').value=to;
+  document.querySelectorAll('.pre').forEach(b=>b.classList.remove('act'));
+  btn.classList.add('act');
+  render();
+}
+
+function odc(){
+  dF=document.getElementById('dFrom').value;
+  dT=document.getElementById('dTo').value;
+  document.querySelectorAll('.pre').forEach(b=>b.classList.remove('act'));
+  render();
+}
+
+function fb(btn){ab=btn.dataset.b;document.querySelectorAll('#bbtn .fb').forEach(b=>b.classList.remove('act'));btn.classList.add('act');snav();render();}
+function fst(btn){aSt=btn.dataset.v;document.querySelectorAll('#stbtn .fb').forEach(b=>b.classList.remove('act'));btn.classList.add('act');render();}
+function ds(v){q=v.toLowerCase();render();}
+function qs(btn){sf=btn.dataset.s;sd=-1;document.querySelectorAll('#qbtn .fb').forEach(b=>b.classList.remove('act'));btn.classList.add('act');ua();render();}
+function nb(biz,el){ab=biz;document.querySelectorAll('.sbi').forEach(n=>n.classList.remove('act'));el.classList.add('act');document.getElementById('pgTitle').textContent=(biz==='all'?'All Businesses':biz)+' — Performance Report';document.querySelectorAll('#bbtn .fb').forEach(b=>{b.classList.toggle('act',b.dataset.b===biz);});render();}
+function snav(){document.querySelectorAll('.sbi').forEach(el=>{const t=[...el.childNodes].find(n=>n.nodeType===3)?.textContent?.trim();el.classList.toggle('act',ab==='all'?t?.includes('All'):t===ab);});}
+function srt(fld){if(sf===fld)sd*=-1;else{sf=fld;sd=-1;}ua();rt(gf());}
+function ua(){document.querySelectorAll('th .sa').forEach(s=>{s.textContent='↕';s.parentElement.classList.remove('srt');});const e=document.getElementById('s-'+sf);if(e){e.textContent=sd>0?'↑':'↓';e.parentElement.classList.add('srt');}}
+
+function render(){
+  const data=gf();
+  const period=dF==='2020-10-17'&&dT==='2026-03-15'?'all time':`${dF} – ${dT}`;
+  document.getElementById('cperiod').textContent=period;
+  document.getElementById('cperiod2').textContent=period;
+
+  // DATE BAR CHIPS
+  const allInRange=D.filter(r=>inRange(r));
+  const uniqueCamps=new Set(allInRange.map(r=>r.campaign)).size;
+  const uniqueAds=new Set(allInRange.map(r=>r.ad)).size;
+  const totalSpend=allInRange.reduce((s,r)=>s+r.spend,0);
+  document.getElementById('chipC').textContent=uniqueCamps;
+  document.getElementById('chipA').textContent=uniqueAds;
+  document.getElementById('chipS').textContent='$'+totalSpend.toFixed(2);
+
+  // SIDEBAR COUNTS
+  const bizes=['Real Estate','AcaiBrazil','Labti Boards','Smart Pools'];
+  const cnt={};bizes.forEach(b=>cnt[b]=0);
+  allInRange.forEach(r=>{if(cnt[r.business]!==undefined)cnt[r.business]++;});
+  document.getElementById('sb-all').textContent=allInRange.length;
+  document.getElementById('sb-re').textContent=cnt['Real Estate'];
+  document.getElementById('sb-ac').textContent=cnt['AcaiBrazil'];
+  document.getElementById('sb-lb').textContent=cnt['Labti Boards'];
+  document.getElementById('sb-sp').textContent=cnt['Smart Pools'];
+
+  rStats(data);
+  rcards(data);
+  rcharts(data);
+  rt(data);
+}
+
+function rStats(data){
+  const ts=data.reduce((s,r)=>s+r.spend,0);
+  const tr=data.reduce((s,r)=>s+r.reach,0);
+  const ti=data.reduce((s,r)=>s+r.impressions,0);
+  const uc=new Set(data.map(r=>r.campaign)).size;
+  const ua2=new Set(data.map(r=>r.ad)).size;
+  const activeCnt=data.filter(r=>r.status==='active').length;
+  const bizCnt=new Set(data.map(r=>r.business)).size;
+  const avgFreq=data.filter(r=>r.frequency>0).length>0?data.filter(r=>r.frequency>0).reduce((s,r)=>s+r.frequency,0)/data.filter(r=>r.frequency>0).length:0;
+  const avgPerCamp=uc>0?ts/uc:0;
+  document.getElementById('st-camps').textContent=uc;
+  document.getElementById('st-camps-active').textContent=activeCnt;
+  document.getElementById('st-camps-biz').textContent=bizCnt;
+  document.getElementById('st-ads').textContent=ua2;
+  document.getElementById('st-ads-freq').textContent=avgFreq.toFixed(2);
+  document.getElementById('st-spend').textContent='$'+f(ts,2);
+  document.getElementById('st-spend-avg').textContent='$'+avgPerCamp.toFixed(0);
+  document.getElementById('st-reach').textContent=fk(tr);
+  document.getElementById('st-imp').textContent=fk(ti);
+}
+
+function rcards(data){
+  const ts=data.reduce((s,r)=>s+r.spend,0);
+  const ti=data.reduce((s,r)=>s+r.impressions,0);
+  const tc=data.reduce((s,r)=>s+r.clicks,0);
+  const avgCtr=ti>0?tc/ti*100:0;
+  const avgCpc=tc>0?ts/tc:0;
+  const avgCpm=ti>0?ts/ti*1000:0;
+  const avgFreq=data.filter(r=>r.frequency>0).length>0?data.filter(r=>r.frequency>0).reduce((s,r)=>s+r.frequency,0)/data.filter(r=>r.frequency>0).length:0;
+  const cprArr=data.filter(r=>r.cpr>0);
+  const avgCpr=cprArr.length>0?cprArr.reduce((s,r)=>s+r.cpr,0)/cprArr.length:0;
+  document.getElementById('cg').innerHTML=`
+    <div class="mc" style="border-top:3px solid var(--bl)"><div class="mcl">Total Spend</div><div class="mcv" style="color:var(--bl)">$${f(ts,2)}</div><div class="mcs">selected period</div></div>
+    <div class="mc"><div class="mcl">Reach</div><div class="mcv">${fk(data.reduce((s,r)=>s+r.reach,0))}</div><div class="mcs">unique people</div></div>
+    <div class="mc"><div class="mcl">Impressions</div><div class="mcv">${fk(ti)}</div><div class="mcs">total views</div></div>
+    <div class="mc"><div class="mcl">Link Clicks</div><div class="mcv">${fk(tc)}</div><div class="mcs">total clicks</div></div>
+    <div class="mc"><div class="mcl">Avg CTR</div><div class="mcv">${avgCtr.toFixed(2)}%</div><div class="mcs">click-through rate</div></div>
+    <div class="mc"><div class="mcl">Avg CPC</div><div class="mcv">${fd(avgCpc,3)}</div><div class="mcs">cost per click</div></div>
+    <div class="mc"><div class="mcl">Avg CPM</div><div class="mcv">${fd(avgCpm,2)}</div><div class="mcs">per 1K impressions</div></div>
+    <div class="mc"><div class="mcl">Avg Frequency</div><div class="mcv">${avgFreq.toFixed(2)}</div><div class="mcs">views per person</div></div>
+    <div class="mc"><div class="mcl">Avg CPR</div><div class="mcv">${fd(avgCpr,3)}</div><div class="mcs">cost per result</div></div>
+    <div class="mc"><div class="mcl">Active Now</div><div class="mcv" style="color:var(--gr)">${data.filter(r=>r.status==='active').length}</div><div class="mcs">running campaigns</div></div>
+    <div class="mc"><div class="mcl">Campaigns</div><div class="mcv">${new Set(data.map(r=>r.campaign)).size}</div><div class="mcs">unique names</div></div>
+    <div class="mc"><div class="mcl">Unique Ads</div><div class="mcv">${new Set(data.map(r=>r.ad)).size}</div><div class="mcs">ad creatives</div></div>
+  `;
+}
+
+function rcharts(data){
+  const biz=['Real Estate','AcaiBrazil','Labti Boards','Smart Pools'];
+  const bs={};biz.forEach(b=>bs[b]=0);
+  data.forEach(r=>{if(bs[r.business]!==undefined)bs[r.business]+=r.spend;});
+  const labs=biz.filter(b=>bs[b]>0);
+  const vals=labs.map(b=>+bs[b].toFixed(2));
+  const cols=labs.map(b=>BM[b]?.c||'#888');
+  const tot=vals.reduce((a,b)=>a+b,0);
+  document.getElementById('lg').innerHTML=labs.map((b,i)=>`<div class="lr"><span class="lsq" style="background:${cols[i]}"></span><span class="ln">${b}</span><span class="lv">$${f(vals[i],0)}</span><span class="lp">${tot>0?Math.round(vals[i]/tot*100):0}%</span></div>`).join('');
+  if(dci){dci.destroy();dci=null;}
+  dci=new Chart(document.getElementById('dc'),{type:'doughnut',data:{labels:labs,datasets:[{data:vals,backgroundColor:cols,borderWidth:2,borderColor:'#fff'}]},options:{responsive:true,maintainAspectRatio:false,cutout:'65%',plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>` $${f(ctx.raw,2)}`}}}}});
+  const top=data.sort((a,b)=>b.spend-a.spend).slice(0,12);
+  const bl=top.map(r=>r.campaign.length>22?r.campaign.slice(0,22)+'…':r.campaign);
+  const bc2=top.map(r=>BM[r.business]?.c||'#888');
+  if(bci){bci.destroy();bci=null;}
+  bci=new Chart(document.getElementById('bc'),{type:'bar',data:{labels:bl,datasets:[{data:top.map(r=>r.spend),backgroundColor:bc2,borderRadius:3,borderSkipped:false}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>` $${f(ctx.raw,2)}`}}},scales:{x:{grid:{color:'rgba(0,0,0,0.05)'},ticks:{font:{size:10,family:'Inter'},color:'#65676b',callback:v=>'$'+v}},y:{grid:{display:false},ticks:{font:{size:11,family:'Inter'},color:'#1c1e21'}}}}});
+}
+
+function rt(data){
+  const sorted=gs([...data]);
+  const mx=Math.max(...sorted.map(r=>r.spend),1);
+  const uc=new Set(sorted.map(r=>r.campaign)).size;
+  const ua2=new Set(sorted.map(r=>r.ad)).size;
+  document.getElementById('tri').textContent=`${uc} campaigns · ${ua2} ads · ${sorted.length} rows`;
+  if(!sorted.length){document.getElementById('tb').innerHTML='<tr><td colspan="16" class="emp">No campaigns match the selected filters.</td></tr>';return;}
+  document.getElementById('tb').innerHTML=sorted.map(r=>{
+    const m=BM[r.business]||BM['Other'];
+    const pct=Math.round(r.spend/mx*100);
+    const scls=r.status==='active'?'s-act':r.status==='archived'?'s-ar':r.status==='rejected'?'s-rj':'s-nd';
+    const slbl=r.status==='not_delivering'?'Not running':r.status==='active'?'Active':r.status==='archived'?'Archived':'Rejected';
+    const pr=r.starts&&r.ends&&r.ends!=='Ongoing'?r.starts.slice(0,7)+' – '+r.ends.slice(0,7):r.starts?r.starts.slice(0,7)+' →':'-';
+    return`<tr><td class="tnm" title="${r.campaign}">${r.campaign}</td><td class="tad" title="${r.ad}">${r.ad}</td><td><span class="btag ${m.cl}">${r.business}</span></td><td><span class="stag ${scls}">${slbl}</span></td><td class="tnum bl">$${f(r.spend,2)}<div class="spk"><div class="spkf" style="width:${pct}%;background:${m.c}"></div></div></td><td class="tnum">${r.reach>0?fk(r.reach):'—'}</td><td class="tnum">${r.impressions>0?fk(r.impressions):'—'}</td><td class="tnum">${r.frequency>0?r.frequency.toFixed(2):'—'}</td><td class="tnum">${r.clicks>0?fk(r.clicks):'—'}</td><td class="tnum">${fp(r.ctr)}</td><td class="tnum">${fp(r.uctr)}</td><td class="tnum">${fd(r.cpc,3)}</td><td class="tnum">${fd(r.cpm,2)}</td><td class="tnum">${r.results>0?fk(r.results):'—'}</td><td class="tnum">${fd(r.cpr,3)}</td><td style="font-size:10px;color:var(--mu);white-space:nowrap">${pr}</td></tr>`;
+  }).join('');
+}
+
+window.addEventListener('load',()=>{ua();render();});
+</script>
+</body>
+</html>
